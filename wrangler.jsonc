@@ -1,0 +1,19 @@
+{
+  "name": "aghwar-oud",
+  "compatibility_date": "2026-01-01",
+  "pages_build_output_dir": "./dist"
+  // After running `npx wrangler d1 create aghwar-oud-db`, paste your database_id below:
+  // "d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "aghwar-oud-db",
+  //     "database_id": "YOUR_D1_DATABASE_ID"
+  //   }
+  // ],
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "STORE_KV",
+  //     "id": "YOUR_KV_NAMESPACE_ID"
+  //   }
+  // ]
+}

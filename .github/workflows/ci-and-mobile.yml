@@ -1,0 +1,37 @@
+name: Verify Web Store & Cloudflare Functions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-build-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit & Cloudflare API tests
+        run: npx --yes tsx --test src/utils/commerce.test.ts src/utils/cloudflare-api.test.ts
+
+      - name: Type check & build production bundle
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Upload web dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aghwar-oud-web-dist
+          path: dist

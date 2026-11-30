@@ -1,0 +1,6 @@
+{
+  "name": "أغوار للعود — Aghwar Oud",
+  "description": "متجر أغوار للعود الإلكتروني لدهن العود المعتق، خشب العود الطبيعي، العطور الشرقية، والمبخرات الفاخرة مع دفع إلكتروني متعدد وتنبيهات لحظية وتطبيق PWA للجوال.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

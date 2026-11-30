@@ -1,0 +1,331 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'alalkmy777@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidUserAccount(data) {
+      return data.keys().hasAll([
+        'uid',
+        'email',
+        'displayName',
+        'phone',
+        'city',
+        'address',
+        'language',
+        'theme',
+        'marketingOptIn',
+        'orderUpdates',
+        'restockAlerts',
+        'flashOffers',
+        'newArrivals',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'phone',
+        'city',
+        'address',
+        'language',
+        'theme',
+        'marketingOptIn',
+        'orderUpdates',
+        'restockAlerts',
+        'flashOffers',
+        'newArrivals',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid is string && isValidId(data.uid) &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.displayName is string && data.displayName.size() <= 120 &&
+      data.phone is string && data.phone.size() <= 24 &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+      data.address is string && data.address.size() <= 240 &&
+      data.language in ['ar', 'en'] &&
+      data.theme in ['light', 'dark'] &&
+      data.marketingOptIn is bool &&
+      data.orderUpdates is bool &&
+      data.restockAlerts is bool &&
+      data.flashOffers is bool &&
+      data.newArrivals is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerOrder(data) {
+      return data.keys().hasAll([
+        'orderNumber',
+        'userId',
+        'customerEmail',
+        'customerName',
+        'customerPhone',
+        'customerCity',
+        'customerAddress',
+        'paymentMethod',
+        'paymentLabel',
+        'status',
+        'subtotal',
+        'shippingFee',
+        'codFee',
+        'vatIncluded',
+        'total',
+        'itemsSummary',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'orderNumber',
+        'userId',
+        'customerEmail',
+        'customerName',
+        'customerPhone',
+        'customerCity',
+        'customerAddress',
+        'paymentMethod',
+        'paymentLabel',
+        'status',
+        'subtotal',
+        'shippingFee',
+        'codFee',
+        'vatIncluded',
+        'total',
+        'itemsSummary',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.orderNumber is string && isValidId(data.orderNumber) && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 32 &&
+      data.userId is string && isValidId(data.userId) &&
+      data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 160 &&
+      data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120 &&
+      data.customerPhone is string && data.customerPhone.size() >= 9 && data.customerPhone.size() <= 24 &&
+      data.customerCity is string && data.customerCity.size() >= 2 && data.customerCity.size() <= 80 &&
+      data.customerAddress is string && data.customerAddress.size() >= 3 && data.customerAddress.size() <= 240 &&
+      data.paymentMethod in ['mada', 'apple-pay', 'stc-pay', 'tamara', 'credit-card', 'cod'] &&
+      data.paymentLabel is string && data.paymentLabel.size() >= 2 && data.paymentLabel.size() <= 80 &&
+      data.status in ['confirmed', 'preparing', 'shipped', 'delivered'] &&
+      data.subtotal is number && data.subtotal >= 0 &&
+      data.shippingFee is number && data.shippingFee >= 0 &&
+      data.codFee is number && data.codFee >= 0 &&
+      data.vatIncluded is number && data.vatIncluded >= 0 &&
+      data.total is number && data.total >= 0 &&
+      data.itemsSummary is string && data.itemsSummary.size() >= 2 && data.itemsSummary.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPromotionalOffer(data) {
+      return data.keys().hasAll([
+        'title',
+        'message',
+        'promoCode',
+        'discountPercent',
+        'targetSegment',
+        'recipientCount',
+        'active',
+        'createdByUid',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'message',
+        'promoCode',
+        'discountPercent',
+        'targetSegment',
+        'recipientCount',
+        'active',
+        'createdByUid',
+        'createdAt'
+      ]) &&
+      data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+      data.message is string && data.message.size() >= 5 && data.message.size() <= 600 &&
+      data.promoCode is string && data.promoCode.size() <= 32 &&
+      data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 90 &&
+      data.targetSegment in ['all_subscribers', 'flash_offers', 'restock_alerts'] &&
+      data.recipientCount is number && data.recipientCount >= 0 &&
+      data.active is bool &&
+      data.createdByUid is string && isValidId(data.createdByUid) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidRestockSubscription(data) {
+      return data.keys().hasAll([
+        'userId',
+        'productId',
+        'productName',
+        'variantId',
+        'customerEmail',
+        'customerPhone',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'productId',
+        'productName',
+        'variantId',
+        'customerEmail',
+        'customerPhone',
+        'createdAt'
+      ]) &&
+      data.userId is string && isValidId(data.userId) &&
+      data.productId is string && data.productId.size() >= 1 && data.productId.size() <= 128 &&
+      data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 160 &&
+      data.variantId is string && data.variantId.size() >= 1 && data.variantId.size() <= 80 &&
+      data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 160 &&
+      data.customerPhone is string && data.customerPhone.size() <= 24 &&
+      data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserAccount(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'displayName',
+          'phone',
+          'city',
+          'address',
+          'language',
+          'theme',
+          'marketingOptIn',
+          'orderUpdates',
+          'restockAlerts',
+          'flashOffers',
+          'newArrivals',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(orderId) &&
+        isValidCustomerOrder(incoming()) &&
+        incoming().orderNumber == orderId &&
+        incoming().userId == request.auth.uid &&
+        incoming().customerEmail == request.auth.token.email &&
+        incoming().status == 'confirmed' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId) &&
+        isValidCustomerOrder(incoming()) &&
+        isAdmin() &&
+        (existing().status != 'delivered' || isAdmin()) &&
+        incoming().orderNumber == existing().orderNumber &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    match /offers/{offerId} {
+      allow get: if isValidId(offerId) && ((isSignedIn() && existing().active == true) || isAdmin());
+      allow list: if (isSignedIn() && resource.data.active == true) || isBootstrappedAdmin();
+      allow create: if isAdmin() &&
+        isValidId(offerId) &&
+        isValidPromotionalOffer(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(offerId) &&
+        isValidPromotionalOffer(incoming()) &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'message',
+          'promoCode',
+          'discountPercent',
+          'targetSegment',
+          'recipientCount',
+          'active'
+        ]);
+      allow delete: if isAdmin() && isValidId(offerId);
+    }
+
+    match /restockSubscriptions/{subId} {
+      allow get: if isValidId(subId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+      allow create: if isVerifiedUser() &&
+        isValidId(subId) &&
+        isValidRestockSubscription(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().customerEmail == request.auth.token.email &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(subId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+  }
+}

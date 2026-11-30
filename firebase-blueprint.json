@@ -1,0 +1,391 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated customer profile, contact information, and offer notification consent.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication user UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified user email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Customer display name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "description": "Customer Saudi mobile phone number."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Default Saudi delivery city."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Default delivery street and district."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar", "en"],
+          "description": "Preferred UI language."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred UI color theme."
+        },
+        "marketingOptIn": {
+          "type": "boolean",
+          "description": "Consent to receive store promotional offers."
+        },
+        "orderUpdates": {
+          "type": "boolean",
+          "description": "Receive live order status notifications."
+        },
+        "restockAlerts": {
+          "type": "boolean",
+          "description": "Receive restock notifications."
+        },
+        "flashOffers": {
+          "type": "boolean",
+          "description": "Receive flash sale and discount offers."
+        },
+        "newArrivals": {
+          "type": "boolean",
+          "description": "Receive new collection announcements."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "phone",
+        "city",
+        "address",
+        "language",
+        "theme",
+        "marketingOptIn",
+        "orderUpdates",
+        "restockAlerts",
+        "flashOffers",
+        "newArrivals",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "Persisted e-commerce order tied to an authenticated customer.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique order identifier."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner user UID."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Customer email address."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Recipient full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 24,
+          "description": "Recipient phone number."
+        },
+        "customerCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Delivery city."
+        },
+        "customerAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240,
+          "description": "Delivery address."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["mada", "apple-pay", "stc-pay", "tamara", "credit-card", "cod"],
+          "description": "Selected payment method."
+        },
+        "paymentLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Arabic payment method label."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "preparing", "shipped", "delivered"],
+          "description": "Fulfillment order status."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Order subtotal in SAR."
+        },
+        "shippingFee": {
+          "type": "number",
+          "description": "Shipping fee in SAR."
+        },
+        "codFee": {
+          "type": "number",
+          "description": "Cash on delivery surcharge in SAR."
+        },
+        "vatIncluded": {
+          "type": "number",
+          "description": "VAT included in SAR."
+        },
+        "total": {
+          "type": "number",
+          "description": "Final order total in SAR."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 1000,
+          "description": "Readable summary of ordered products and quantities."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "customerEmail",
+        "customerName",
+        "customerPhone",
+        "customerCity",
+        "customerAddress",
+        "paymentMethod",
+        "paymentLabel",
+        "status",
+        "subtotal",
+        "shippingFee",
+        "codFee",
+        "vatIncluded",
+        "total",
+        "itemsSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromotionalOffer": {
+      "title": "PromotionalOffer",
+      "description": "Promotional offer campaign created by store admin for registered customers.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Offer headline."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Promotional campaign details."
+        },
+        "promoCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32,
+          "description": "Optional coupon code."
+        },
+        "discountPercent": {
+          "type": "number",
+          "description": "Discount percentage (0-90)."
+        },
+        "targetSegment": {
+          "type": "string",
+          "enum": ["all_subscribers", "flash_offers", "restock_alerts"],
+          "description": "Target customer segment."
+        },
+        "recipientCount": {
+          "type": "number",
+          "description": "Number of opted-in customers targeted."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether offer is active for signed-in customers."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID that published the offer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "message",
+        "promoCode",
+        "discountPercent",
+        "targetSegment",
+        "recipientCount",
+        "active",
+        "createdByUid",
+        "createdAt"
+      ]
+    },
+    "RestockSubscription": {
+      "title": "RestockSubscription",
+      "description": "Customer subscription for out-of-stock or price alerts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner user UID."
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Subscribed product ID."
+        },
+        "productName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Subscribed product name."
+        },
+        "variantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Subscribed variant ID."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Subscriber email."
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24,
+          "description": "Subscriber phone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "productName",
+        "variantId",
+        "customerEmail",
+        "customerPhone",
+        "createdAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator marker document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Admin email."
+        }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Authenticated customer profile and marketing consent."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/CustomerOrder" },
+      "description": "Customer orders synchronized to Firestore."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/PromotionalOffer" },
+      "description": "Promotional offer campaigns broadcast by the store admin."
+    },
+    "/restockSubscriptions/{subId}": {
+      "schema": { "$ref": "#/entities/RestockSubscription" },
+      "description": "Authenticated customer product restock alerts."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role assignment documents."
+    }
+  }
+}
